@@ -6,6 +6,7 @@ import {
   type EveryAppUser,
 } from "@every-app/sdk/server";
 import { ensureEveryAppMembership } from "@/server/auth/delegated-organization";
+import { organizationServed } from "@/server/auth/organization-served";
 import { AppError } from "@/server/lib/errors";
 import { ensureUserRecord } from "./delegated";
 import type { EnsuredUserContext } from "./types";
@@ -17,10 +18,9 @@ const ROLES = new Set(["owner", "admin", "member"]);
 
 // The Every App gateway signs in the person, checks they may open the CRM,
 // and signs their identity onto every request it forwards
-// (docs/maintainers/every-app.md). The deploy pins the CRM to its
-// organization (EVERY_APP_ORG_ID), and a token for any other organization is
-// refused. `everyapp dev` pins none: its local gateway signs in its seeded
-// owner only.
+// (docs/maintainers/every-app.md). A deploy serves organizations one of two
+// ways (organizationServed, src/server/auth/organization-served.ts): pinned to one organization, or shared
+// by every organization of a hosted gateway.
 //
 // The token's organization is the CRM's organization, created on
 // first use with the same id, so each organization's records stay its own,
@@ -61,15 +61,11 @@ export async function resolveEveryAppContext(
 export async function resolveEveryAppUserContext(
   user: EveryAppUser,
 ): Promise<EnsuredUserContext> {
-  const pinnedOrganizationId = env.EVERY_APP_ORG_ID;
-  // The deploy pins the CRM to its organization. The audience already names
-  // this app; this keeps another organization's install of it out.
-  if (pinnedOrganizationId && user.orgId !== pinnedOrganizationId) {
-    throw new AppError("UNAUTHENTICATED");
-  }
   // The gateway always names an organization; a token without one has no
   // workspace to open.
-  if (!user.orgId) throw new AppError("UNAUTHENTICATED");
+  if (!user.orgId || !organizationServed(user.orgId)) {
+    throw new AppError("UNAUTHENTICATED");
+  }
   const role = ROLES.has(user.orgRole) ? user.orgRole : "member";
   const userEmail = await ensureUserRecord(user.id, user.email);
   const organizationId = await ensureEveryAppMembership({

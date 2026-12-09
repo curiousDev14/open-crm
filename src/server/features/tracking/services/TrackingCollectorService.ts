@@ -1,5 +1,5 @@
-import { env } from "cloudflare:workers";
 import { z } from "zod";
+import { organizationServed } from "@/server/auth/organization-served";
 import { forOrganization } from "@/server/lib/gateway-attribution";
 import { withinAddressLimit } from "@/server/features/tracking/addressLimit";
 import {
@@ -49,7 +49,8 @@ import {
 //
 // 1. a bot's user agent;
 // 2. the site id: shaped like one, live (a rotated id names nothing), not
-//    paused, and the pinned organization's (EVERY_APP_ORG_ID);
+//    paused, and an organization this Worker serves (organizationServed:
+//    the pinned one, or any on a shared deploy);
 // 3. Origin: present, and on the allow-list when there is one;
 // 4. the visitor id: 8 to 64 of [A-Za-z0-9_-];
 // 5. replay: three or more events sharing one timestamp;
@@ -78,14 +79,13 @@ type Site = { organizationId: string; config: TrackingConfig };
 
 /**
  * The live config a site id names, or null: unknown, rotated away, paused,
- * or not the pinned organization's (EVERY_APP_ORG_ID).
+ * or not an organization this Worker serves (organizationServed).
  */
 async function configForSite(siteId: string): Promise<Site | null> {
   if (!isSiteId(siteId)) return null;
   const site = await TrackingSiteRepository.findBySiteId(siteId);
   if (!site?.siteId || site.paused) return null;
-  const pinned = env.EVERY_APP_ORG_ID;
-  if (pinned && site.organizationId !== pinned) return null;
+  if (!organizationServed(site.organizationId)) return null;
   const domains = await TrackingSiteRepository.listDomains(site.organizationId);
   return {
     organizationId: site.organizationId,

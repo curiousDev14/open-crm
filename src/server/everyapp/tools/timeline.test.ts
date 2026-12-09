@@ -8,7 +8,8 @@ const { testDb } = await vi.hoisted(async () => {
   return { testDb: await createSqliteTestDb() };
 });
 vi.mock("cloudflare:workers", () => ({
-  env: {},
+  // One Worker for both organizations, as a shared deploy runs.
+  env: { EVERYAPP_SHARED: "1" },
   waitUntil: vi.fn(),
 }));
 vi.mock("@/db", () => ({ db: testDb.db }));

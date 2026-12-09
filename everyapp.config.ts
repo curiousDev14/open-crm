@@ -8,6 +8,7 @@
  * one's state. See docs/maintainers/every-app.md.
  *
  *   pnpm deploy:everyapp   # D1, pinned to the organization (EVERY_APP_ORG_ID)
+ *   pnpm everyapp deploy --shared  # a hosted gateway: one Worker, every organization
  *   pnpm dev               # everyapp dev: D1, behind a gateway-lite
  */
 export default {

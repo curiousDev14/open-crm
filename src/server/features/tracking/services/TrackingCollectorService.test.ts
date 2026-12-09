@@ -12,6 +12,8 @@ const { database, pinned } = await vi.hoisted(async () => {
 });
 vi.mock("cloudflare:workers", () => ({
   env: {
+    // Shared (every organization's sites) unless a test pins one.
+    EVERYAPP_SHARED: "1",
     get EVERY_APP_ORG_ID() {
       return pinned.organizationId;
     },
