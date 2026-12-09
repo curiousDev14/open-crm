@@ -22,7 +22,7 @@ The install registers the CRM with the gateway, creates its D1 database and R2 b
 
 To deploy a fork with your own changes instead, clone it next to your Every App checkout, run `pnpm install` in it, and from its directory run the checkout's CLI: `node ../every-app/packages/cli/bin/everyapp.js deploy`. A deploy also updates the gateway, which only a checkout can build.
 
-The CRM has one setting of its own, in the optional Organization erasure feature, which the [Settings table](maintainers/every-app.md#settings) lists with the gateway's: `ERASURE_SECRET` ([Erasing an organization](#erasing-an-organization)). `pnpm everyapp configure crm` walks it with the Gmail and Outlook features; it can also be set alone with `pnpm everyapp secret set ERASURE_SECRET --app crm`, from any directory. The CRM opens without it.
+The CRM has two settings of its own, in the optional Organization erasure and Organization move features, which the [Settings table](maintainers/every-app.md#settings) lists with the gateway's: `ERASURE_SECRET` ([Erasing an organization](#erasing-an-organization)) and `TRANSFER_SECRET` ([Moving an organization](#moving-an-organization)). `pnpm everyapp configure crm` walks them with the Gmail and Outlook features; each can also be set alone, as in `pnpm everyapp secret set ERASURE_SECRET --app crm`, from any directory. The CRM opens without them.
 
 ## Mail and calendar
 
@@ -145,6 +145,10 @@ Every deploy turns on Workers Logs and traces. Open them under Workers & Pages â
 ### Erasing an organization
 
 To erase an organization and everything it stored, follow `docs/maintainers/runbooks/erase-organization.md`. It needs `ERASURE_SECRET`, set with `pnpm everyapp secret set ERASURE_SECRET --app crm` for the erasure and removed afterwards.
+
+### Moving an organization
+
+To copy an organization and everything it stored from one CRM to another, such as from a shared CRM to its own, follow `docs/maintainers/runbooks/move-organization.md`. It needs `TRANSFER_SECRET` on both CRMs, set with `pnpm everyapp secret set TRANSFER_SECRET --app crm` for the move and removed afterwards. Unlike a D1 export, it carries the logos and photos in R2 too.
 
 ### Operator scripts
 

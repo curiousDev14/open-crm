@@ -16,6 +16,8 @@ import {
 import { serveImage, IMAGE_ROUTE_PREFIX } from "@/server/lib/images";
 import { serveErasure } from "@/server/features/erasure/erasureRoute";
 import { ERASURE_PATH } from "@/shared/erasure";
+import { serveTransfer } from "@/server/features/transfer/transferRoute";
+import { EXPORT_PATH, IMPORT_PATH } from "@/shared/transfer";
 import { serveEveryAppRequest } from "@/server/lib/gateway-attribution";
 
 const startHandler = createStartHandler(defaultStreamHandler);
@@ -104,7 +106,7 @@ async function handleRequest(
       // identity either (it says only whether the Worker and its database
       // answer) but is not public: the gateway forwards it signed in or with
       // a personal access token. Nothing else answers without an identity
-      // but the erasure route below.
+      // but the operator's erasure and transfer routes below.
       if (isTrackingPath(new URL(verified.url).pathname)) {
         return serveTracking(verified);
       }
@@ -112,6 +114,11 @@ async function handleRequest(
       // An operator erasing an organization: signed, and 404 unless armed.
       if (new URL(verified.url).pathname === ERASURE_PATH) {
         return serveErasure(verified);
+      }
+      // An operator moving an organization between deployments: the same.
+      const pathname = new URL(verified.url).pathname;
+      if (pathname === EXPORT_PATH || pathname === IMPORT_PATH) {
+        return serveTransfer(verified);
       }
       if (!user) return new Response("Not found", { status: 404 });
       return serveEveryAppRequest(verified, user, () =>

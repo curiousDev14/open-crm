@@ -12,6 +12,7 @@
     "drizzle/sqlite.config.ts",
     // Operator scripts, run with `node`
     "scripts/erase-organization.ts",
+    "scripts/transfer-organization.ts",
     // DB schema — exports consumed via `import * as schema` / drizzle()
     "src/db/index.ts",
     "src/db/schema.ts",

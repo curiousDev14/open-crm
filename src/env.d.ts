@@ -11,6 +11,9 @@ declare namespace Cloudflare {
     // Set only while an operator erases an organization
     // (docs/maintainers/runbooks/erase-organization.md): signs its requests.
     ERASURE_SECRET?: string;
+    // Set only while an operator moves an organization to or from this
+    // deployment (docs/maintainers/runbooks/move-organization.md).
+    TRANSFER_SECRET?: string;
   }
 }
 
