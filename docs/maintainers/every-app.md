@@ -11,9 +11,14 @@ The CRM runs only behind an [Every App](https://everyapp.com) gateway. The gatew
 | Enrichment providers' keys              | The gateway holds `CONTEXT_API_KEY` and `TREG_API_TOKEN` and puts them on the CRM's lookups (`src/server/features/enrichment/providers/gateway.ts`) |
 | Members' mail and calendar              | The gateway holds the Google and Microsoft OAuth clients; the CRM keeps each member's tokens ([mail-and-calendar.md](mail-and-calendar.md))         |
 
-## One organization per deployment
+## Which organizations a deployment serves
 
-An organization deploys the CRM to its own gateway, and the deploy pins it to that organization (`EVERY_APP_ORG_ID`): a token for any other organization is refused. `everyapp dev` pins none, and its local gateway signs in only its seeded owner.
+A deployment serves organizations one of two ways (`src/server/auth/organization-served.ts`):
+
+- **Pinned.** An organization deploys the CRM to its own gateway (`everyapp deploy`), and the deploy pins it to that organization (`EVERY_APP_ORG_ID`): a token for any other organization is refused. `everyapp dev` pins its stub organization, and its local gateway signs in only its seeded owner.
+- **Shared.** A hosted gateway runs one CRM Worker for every organization on it (`everyapp deploy --shared`, which sets `EVERYAPP_SHARED=1` and no `EVERY_APP_ORG_ID`). It serves the organization each signed token names. Nothing but that token separates one organization's records from another's, so every repository filters by `organization_id` on every query, and `src/middleware/ensure-user/everyApp.isolation.test.ts` checks the whole path, from a real gateway token to the services, with two organizations.
+
+A Worker with neither serves nobody.
 
 The token's organization id is the CRM's organization id: the first request from a member creates the `organization` row, the member's `user` row and a `member` row mirroring their role (`src/server/auth/delegated-organization.ts`). Every CRM table hangs off `organization_id`. Authorization always reads the organization and role from the signed token, never from a member row, so a member the gateway removes can't open the CRM or call its tools again. The gateway never tells the CRM whom it removed, though, so their `member` row stays, and so does anything they connected: see "Removing a member" below.
 

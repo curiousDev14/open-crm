@@ -15,7 +15,7 @@ Open CRM is the open-source CRM from [trycompai/crm](https://github.com/trycompa
 
 ## Tenancy (the invariant)
 
-- Identity comes only from the Every App gateway's signed token (`src/middleware/ensure-user/everyApp.ts`). The token's organization is the CRM's organization. An organization deploys the CRM to its own gateway, and the deploy pins it there (`EVERY_APP_ORG_ID`); any other organization is refused.
+- Identity comes only from the Every App gateway's signed token (`src/middleware/ensure-user/everyApp.ts`). The token's organization is the CRM's organization. A deploy either pins the CRM to one organization (`EVERY_APP_ORG_ID`; any other is refused) or, on a hosted gateway, is shared by every organization (`everyapp deploy --shared`, `EVERYAPP_SHARED`), each opening only its own records; one with neither serves nobody (`src/server/auth/organization-served.ts`).
 - Every tenant table has `organization_id`. Every repository function takes `organizationId` and filters by it on every read, update and delete, including lookups by id. A record id from the client is never trusted on its own.
 - Roles come from the token (`context.role`), never from `member` rows, which only mirror the gateway. Gate owner/admin actions with `requireOrgPermission` (`src/server/auth/org-gate.ts`) and hide them on the client with `hasOrgPermission`.
 - Gateway calls (mail and calendar providers) must say whose they are: inside a request the identity is forwarded automatically; background work (the cron) runs inside `forOrganization(organizationId, ...)` (`src/server/lib/gateway-attribution.ts`).

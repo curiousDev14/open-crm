@@ -6,7 +6,8 @@ const { database } = await vi.hoisted(async () => {
   const { createSqliteTestDb } = await import("@/server/testing/testDb");
   return { database: await createSqliteTestDb() };
 });
-vi.mock("cloudflare:workers", () => ({ env: {} }));
+// One Worker for every organization's sites, as a shared deploy runs.
+vi.mock("cloudflare:workers", () => ({ env: { EVERYAPP_SHARED: "1" } }));
 vi.mock("@/db", () => ({ db: database.db }));
 vi.mock("@/db/runBatch", () => database.runBatchModule);
 
