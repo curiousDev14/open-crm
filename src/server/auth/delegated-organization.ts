@@ -23,6 +23,15 @@ function getEveryAppOrganizationName(organizationId: string) {
 const ensuredMemberships = new Map<string, string>();
 const MAX_ENSURED_MEMBERSHIPS = 5_000;
 
+/** The CRM's row for a gateway organization, created on first use. */
+export async function ensureEveryAppOrganization(organizationId: string) {
+  await AuthRepository.ensureOrganization({
+    id: organizationId,
+    name: getEveryAppOrganizationName(organizationId),
+    slug: getEveryAppOrganizationSlug(organizationId),
+  });
+}
+
 export async function ensureEveryAppMembership(input: {
   organizationId: string;
   userId: string;
@@ -33,11 +42,7 @@ export async function ensureEveryAppMembership(input: {
   const ensured = `${input.role} ${seenAt.slice(0, 10)}`;
   if (ensuredMemberships.get(key) === ensured) return input.organizationId;
 
-  await AuthRepository.ensureOrganization({
-    id: input.organizationId,
-    name: getEveryAppOrganizationName(input.organizationId),
-    slug: getEveryAppOrganizationSlug(input.organizationId),
-  });
+  await ensureEveryAppOrganization(input.organizationId);
   // The day's first sighting: mailbox syncs paused while the member was away
   // (MemberMailboxService.pauseUnseen) carry on.
   if (await AuthRepository.upsertMember({ ...input, seenAt })) {

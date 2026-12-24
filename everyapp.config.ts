@@ -115,6 +115,20 @@ export default {
         },
       ],
     },
+    // docs/maintainers/runbooks/move-organization.md
+    transfer: {
+      name: "Organization move",
+      why: "Set only while an operator moves an organization to or from this CRM (the shared service to its own copy): it signs the export and import requests. Unset it afterwards.",
+      steps: [
+        "Follow the runbook: https://github.com/every-app/open-crm/blob/main/docs/maintainers/runbooks/move-organization.md",
+      ],
+      secrets: [
+        {
+          name: "TRANSFER_SECRET",
+          how: "A long random value, e.g. openssl rand -base64 32, the same on both CRMs; the transfer script signs with it.",
+        },
+      ],
+    },
   },
   // Every member of the organization works in the CRM.
   access: "everyone",
@@ -133,5 +147,9 @@ export default {
     // An operator erasing an organization, with requests signed by
     // ERASURE_SECRET; 404 while it is unset (src/server/features/erasure).
     { path: "/internal/erase-organization", methods: ["POST"] },
+    // An operator moving an organization between deployments, signed by
+    // TRANSFER_SECRET; 404 while it is unset (src/server/features/transfer).
+    { path: "/internal/export-organization", methods: ["POST"] },
+    { path: "/internal/import-organization", methods: ["POST"] },
   ],
 } as const;
